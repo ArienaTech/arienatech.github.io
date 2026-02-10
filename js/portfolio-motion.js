@@ -21,6 +21,7 @@
     const navMenu = document.getElementById('nav-menu');
     const navLinks = document.querySelectorAll('.smooth-scroll');
     const backToTop = document.querySelector('.back-to-top');
+    const scrollProgress = document.getElementById('scroll-progress');
 
     // ========== Header Scroll Effect ==========
     let lastScrollTop = 0;
@@ -38,6 +39,13 @@
             backToTop.classList.add('show');
         } else {
             backToTop.classList.remove('show');
+        }
+
+        // Scroll progress bar
+        if (scrollProgress) {
+            const windowHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (scrollTop / windowHeight) * 100;
+            scrollProgress.style.transform = `scaleX(${scrolled / 100})`;
         }
 
         lastScrollTop = scrollTop;
@@ -417,9 +425,86 @@
     
     window.addEventListener('scroll', highlightNav);
 
+    // ========== Intersection Observer for Section Animations ==========
+    const sections = document.querySelectorAll('section');
+    const sectionObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('section-visible');
+            }
+        });
+    }, {
+        threshold: 0.1
+    });
+
+    sections.forEach(section => {
+        sectionObserver.observe(section);
+    });
+
+    // ========== Easter Egg: Konami Code ==========
+    let konamiCode = [];
+    const konamiPattern = [
+        'ArrowUp', 'ArrowUp', 
+        'ArrowDown', 'ArrowDown', 
+        'ArrowLeft', 'ArrowRight', 
+        'ArrowLeft', 'ArrowRight', 
+        'b', 'a'
+    ];
+
+    document.addEventListener('keydown', (e) => {
+        konamiCode.push(e.key);
+        konamiCode = konamiCode.slice(-konamiPattern.length);
+        
+        if (konamiCode.join(',') === konamiPattern.join(',')) {
+            activateEasterEgg();
+        }
+    });
+
+    function activateEasterEgg() {
+        document.body.style.animation = 'rainbow 2s ease infinite';
+        
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes rainbow {
+                0% { filter: hue-rotate(0deg); }
+                100% { filter: hue-rotate(360deg); }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        setTimeout(() => {
+            document.body.style.animation = '';
+        }, 5000);
+        
+        console.log('%c🎉 You found the secret! 🎉', 'color: #ec4899; font-size: 24px; font-weight: bold;');
+    }
+
+    // ========== Dynamic Year in Footer ==========
+    const yearElement = document.querySelector('.footer-copyright');
+    if (yearElement) {
+        const currentYear = new Date().getFullYear();
+        yearElement.textContent = yearElement.textContent.replace('2026', currentYear);
+    }
+
+    // ========== Smooth Hash Scrolling ==========
+    if (window.location.hash) {
+        setTimeout(() => {
+            const target = document.querySelector(window.location.hash);
+            if (target) {
+                const headerHeight = header.offsetHeight;
+                const targetPosition = target.offsetTop - headerHeight;
+                window.scrollTo({
+                    top: targetPosition,
+                    behavior: 'smooth'
+                });
+            }
+        }, 100);
+    }
+
     // ========== Console Message ==========
     console.log('%c✨ Portfolio Motion Design ✨', 'color: #6366f1; font-size: 20px; font-weight: bold;');
     console.log('%cDesigned with ❤️ and modern motion principles', 'color: #64748b; font-size: 14px;');
+    console.log('%cTry the Konami Code: ↑ ↑ ↓ ↓ ← → ← → B A', 'color: #14b8a6; font-size: 12px;');
 
     // ========== Performance Optimization ==========
     // Debounce function for scroll events
